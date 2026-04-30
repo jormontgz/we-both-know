@@ -213,37 +213,33 @@ line-height: 1.5;
 text-shadow: 0 2px 24px rgba(0,0,0,0.9);
 }
 
-/* ── Date hito marker ── */
-.hito-marker {
-position: relative;
-width: 8px;
-height: 8px;
-cursor: pointer;
-}
-.hito-marker .core {
+/* ── Kiss marker ── */
+.kiss-marker { position: relative; width: 16px; height: 16px; cursor: pointer; }
+.kiss-marker .core {
 position: absolute;
 top: 50%; left: 50%;
 transform: translate(-50%,-50%);
-width: 8px; height: 8px;
+width: 10px; height: 10px;
 border-radius: 50%;
-background: var(–gold);
-box-shadow: 0 0 6px var(–gold);
+background: var(–pink);
+box-shadow: 0 0 8px var(–pink);
 z-index: 2;
 }
-.hito-marker .ring {
+.kiss-marker .ring {
 position: absolute;
 top: 50%; left: 50%;
 transform: translate(-50%,-50%) scale(1);
-width: 8px; height: 8px;
+width: 10px; height: 10px;
 border-radius: 50%;
-border: 1px solid var(–gold);
-animation: hito-pulse 2.4s ease-out infinite;
+border: 1.5px solid var(–pink);
+animation: kiss-pulse 2s ease-out infinite;
 opacity: 0;
 }
-.hito-marker .ring:nth-child(3) { animation-delay: 0.8s; }
-@keyframes hito-pulse {
-0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
-100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+.kiss-marker .ring:nth-child(3) { animation-delay: 0.7s; }
+.kiss-marker .ring:nth-child(4) { animation-delay: 1.4s; }
+@keyframes kiss-pulse {
+0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.8; }
+100% { transform: translate(-50%,-50%) scale(5); opacity: 0; }
 }
 
 /* ── Loader ── */
@@ -276,7 +272,7 @@ animation: blink 1.4s ease-in-out infinite;
 </head>
 <body>
 
-<div id="loader"><p>recordando rutas...</p></div>
+<div id="loader"><p>cargando recuerdos...</p></div>
 <div id="map"></div>
 
 <div id="title-block">
@@ -286,11 +282,11 @@ animation: blink 1.4s ease-in-out infinite;
 
 <div id="counters">
   <div class="counter-item">
-    <span class="counter-label">since day 1</span>
+    <span class="counter-label">hablando</span>
     <span class="counter-value" id="days-talking">—</span>
   </div>
   <div class="counter-item">
-    <span class="counter-label">29/04/2026</span>
+    <span class="counter-label">desde el primer beso</span>
     <span class="counter-value" id="days-kiss">—</span>
   </div>
 </div>
@@ -312,14 +308,14 @@ animation: blink 1.4s ease-in-out infinite;
     <div class="legend-dot" style="background:#7ec8e3;"></div>
     <div class="legend-text">
       <span class="legend-name">Segunda</span>
-      <span class="legend-desc">donde la improvisación casi nos cobra la vida.</span>
+      <span class="legend-desc">donde la improvisación casi nos cobra la vida,<br>pero quizá gané algo mejor que eso.</span>
     </div>
   </div>
   <div class="legend-item" data-route="tercera">
     <div class="legend-dot" style="background:#e8a0bf;"></div>
     <div class="legend-text">
       <span class="legend-name">Tercera</span>
-      <span class="legend-desc">cuando supe que la vainilla<br>definitivamente era tu esencia. <span style="color:var(--pink)">♥</span></span>
+      <span class="legend-desc">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya. <span style="color:var(--pink)">♥</span></span>
     </div>
   </div>
 </div>
@@ -361,8 +357,8 @@ const routeData = [
   {
     id: 'segunda', color: '#7ec8e3',
     label: 'Segunda ruta',
-    toastText: 'donde la improvisación casi nos cobra la vida.',
-    popupText: 'donde la improvisación casi nos cobra la vida.',
+    toastText: 'donde la improvisación casi nos cobra la vida,\npero quizá gané algo mejor que eso.',
+    popupText: 'donde la improvisación casi nos cobra la vida,<br>pero quizá gané algo mejor que eso.',
     coords: [
       [-3.693219460775026,40.41495314892206],[-3.693336112403792,40.41566202777638],[-3.693416312774097,40.41596576084541],[-3.694209688726232,40.41601140964757],[-3.69473614492195,40.41591550468632],[-3.694844879697813,40.41557180897768],[-3.698326149362663,40.41655489530624],[-3.698489317541191,40.41805382376098],[-3.700134146668162,40.41753694511287],[-3.702322333751642,40.41705416162781],[-3.702668495999508,40.41706095124182],[-3.703093731221952,40.41717737576996],[-3.701359993112176,40.4199520019599],[-3.701248929247051,40.41994626326844],[-3.701247437726154,40.42011836352766],[-3.70163702343165,40.42011438220485],[-3.701297490481185,40.42085393317931],[-3.700928135208298,40.4219702271147],[-3.700665538641147,40.42306138961999],[-3.700615459346795,40.42432778334593],[-3.700823988321293,40.42526301948053],[-3.701804713693966,40.42778010712088],[-3.702141132958472,40.42857011256479],[-3.702250151615194,40.42855399564593],[-3.70243967872609,40.42892582276122],[-3.702559704935521,40.42895027503325],[-3.702598940208471,40.42909120746063],[-3.702614798512761,40.42922756198992],[-3.70254771229488,40.42924926588351],[-3.702522827626225,40.42931670709242],[-3.702538297855172,40.42937503431318],[-3.702372909940599,40.42939859595637],[-3.702097309753107,40.42935745374877],[-3.701975583354427,40.42933807566625],[-3.701987414014209,40.42926728033858],[-3.701921682813296,40.42926409822867]
     ]
@@ -370,8 +366,8 @@ const routeData = [
   {
     id: 'tercera', color: '#e8a0bf',
     label: 'Tercera ruta',
-    toastText: 'cuando supe que la vainilla\ndefinitivamente era tu esencia.',
-    popupText: 'cuando supe que la vainilla<br>definitivamente era tu esencia.',
+    toastText: 'cuando por fin supe que la vainilla\nrepresenta totalmente la esencia tuya.',
+    popupText: 'cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya.',
     coords: [
       [-3.681513499360277,40.40515491289108],[-3.681624739239485,40.40546735519215],[-3.682764055908972,40.40527900085475],[-3.682785946518787,40.40538901461838],[-3.682944795900566,40.40541040476969],[-3.682949817195056,40.40548327427244],[-3.683087809492894,40.40546127591998],[-3.683449585390593,40.40662526565826],[-3.683560852215447,40.4066248043618],[-3.683620879589079,40.40683429757727],[-3.685099565728942,40.40657878623851]
     ]
@@ -412,12 +408,10 @@ function showToast(name, text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-// ── Draw animated line (slower: 1 step every 2 frames) ───────────────
+// ── Draw animated line ────────────────────────────────────────────────
 function animateLine(route, onDone) {
   const { id, color, coords } = route;
   let step = 0;
-  let frameCount = 0;
-  const STEP_EVERY = 2; // draw one point every N animation frames → slower
 
   map.addSource(id, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
   map.addLayer({ id: 'layer-' + id, type: 'line', source: id,
@@ -438,19 +432,13 @@ function animateLine(route, onDone) {
   });
 
   function draw() {
-    frameCount++;
-    if (frameCount % STEP_EVERY === 0) {
-      if (step <= coords.length) {
-        const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
-        map.getSource(id).setData(slice);
-        map.getSource(id + '-glow').setData(slice);
-        step++;
-      }
-    }
     if (step <= coords.length) {
-      requestAnimationFrame(draw);
-    } else if (onDone) {
-      onDone();
+      const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
+      map.getSource(id).setData(slice);
+      map.getSource(id + '-glow').setData(slice);
+      step++;
+      if (step <= coords.length) requestAnimationFrame(draw);
+      else if (onDone) onDone();
     }
   }
   draw();
@@ -472,7 +460,7 @@ function showRoutePopup(route, lngLat) {
 // ── Map load ──────────────────────────────────────────────────────────
 map.on('load', () => {
 
-  const GAP = 600;
+  const GAP = 500;
 
   setTimeout(() => {
     showToast(routeData[0].label, routeData[0].toastText);
@@ -484,19 +472,17 @@ map.on('load', () => {
             showToast(routeData[2].label, routeData[2].toastText);
             animateLine(routeData[2], () => {
               setTimeout(() => {
-
-                // ── Date hito marker (replaces kiss marker) ──────────
                 const el = document.createElement('div');
-                el.className = 'hito-marker';
-                el.innerHTML = `<div class="core"></div><div class="ring"></div>`;
+                el.className = 'kiss-marker';
+                el.innerHTML = `<div class="core"></div><div class="ring"></div><div class="ring"></div>`;
 
-                const hitoPopup = new mapboxgl.Popup({
-                  className: 'map-popup', offset: 14,
-                  closeButton: true, closeOnClick: false, maxWidth: '220px'
+                const kissPopup = new mapboxgl.Popup({
+                  className: 'map-popup', offset: 18,
+                  closeButton: true, closeOnClick: false, maxWidth: '240px'
                 }).setHTML(`
                   <div class="popup-inner">
-                    <p class="plabel">29 · 04 · 2026</p>
-                    <p class="ptext">cuando supe que la vainilla<br>definitivamente era tu esencia.</p>
+                    <p class="plabel">el primero · 29 abril ♥</p>
+                    <p class="ptext">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya.</p>
                   </div>
                 `);
 
@@ -505,12 +491,11 @@ map.on('load', () => {
                   .addTo(map);
 
                 el.addEventListener('click', () => {
-                  if (hitoPopup.isOpen()) { hitoPopup.remove(); }
-                  else { if (activePopup) { activePopup.remove(); activePopup = null; } hitoPopup.addTo(map); }
+                  if (kissPopup.isOpen()) { kissPopup.remove(); }
+                  else { if (activePopup) { activePopup.remove(); activePopup = null; } kissPopup.addTo(map); }
                 });
 
-                setTimeout(() => hitoPopup.addTo(map), 400);
-
+                setTimeout(() => kissPopup.addTo(map), 400);
               }, GAP);
             });
           }, GAP);
@@ -519,14 +504,12 @@ map.on('load', () => {
     });
   }, 900);
 
-  // Clicks en rutas → popup
   routeData.forEach(route => {
     map.on('click', 'layer-' + route.id + '-hit', e => showRoutePopup(route, e.lngLat));
     map.on('mouseenter', 'layer-' + route.id + '-hit', () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', 'layer-' + route.id + '-hit', () => map.getCanvas().style.cursor = '');
   });
 
-  // Mostrar UI
   setTimeout(() => {
     document.getElementById('map').classList.add('loaded');
     document.getElementById('title-block').classList.add('show');
