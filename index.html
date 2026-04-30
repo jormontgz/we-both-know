@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>you know who</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono&display=swap" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.js"></script>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink:   #e8a0bf;
+    --gold:   #c9a96e;
+    --cream:  #f5ede0;
+    --dark:   #0e0c0a;
+    --muted:  rgba(245,237,224,0.45);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--dark);
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* ── Map ── */
+  #map {
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+  }
+  #map.loaded { opacity: 1; }
+
+  /* ── Grain overlay ── */
+  #map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    z-index: 5;
+  }
+
+  /* ── Top title ── */
+  #title-block {
+    position: fixed;
+    top: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease 1s;
+  }
+  #title-block.show { opacity: 1; }
+
+  #title-block .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.45em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  #title-block h1 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+  }
+  #title-block h1 em {
+    font-style: normal;
+    color: var(--pink);
+  }
+
+  /* ── Sidebar legend ── */
+  #legend {
+    position: fixed;
+    left: 1.8rem;
+    bottom: 2.5rem;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    opacity: 0;
+    transition: opacity 1.2s ease 1.4s;
+  }
+  #legend.show { opacity: 1; }
+
+  .legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    max-width: 280px;
+  }
+
+  .legend-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    transition: transform 0.3s;
+  }
+  .legend-item:hover .legend-dot { transform: scale(1.6); }
+
+  .legend-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .legend-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .legend-desc {
+    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+    font-style: italic;
+    color: var(--muted);
+    line-height: 1.4;
+    transition: color 0.3s;
+  }
+  .legend-item:hover .legend-desc { color: var(--cream); }
+
+  /* ── Kiss marker popup ── */
+  .kiss-popup {
+    background: rgba(14,12,10,0.88) !important;
+    border: 1px solid rgba(232,160,191,0.35) !important;
+    border-radius: 3px !important;
+    padding: 0.8rem 1.1rem !important;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 30px rgba(232,160,191,0.15) !important;
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .kiss-popup .mapboxgl-popup-content {
+    background: transparent !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  .kiss-popup .mapboxgl-popup-tip { display: none !important; }
+
+  .popup-inner .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 0.3rem;
+  }
+  .popup-inner .text {
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.4;
+  }
+
+  /* ── Pulse ring (kiss marker) ── */
+  .kiss-marker {
+    position: relative;
+    width: 16px;
+    height: 16px;
+  }
+  .kiss-marker .core {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 8px var(--pink);
+    z-index: 2;
+  }
+  .kiss-marker .ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(1);
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--pink);
+    animation: kiss-pulse 2s ease-out infinite;
+    opacity: 0;
+  }
+  .kiss-marker .ring:nth-child(3) { animation-delay: 0.7s; }
+  .kiss-marker .ring:nth-child(4) { animation-delay: 1.4s; }
+
+  @keyframes kiss-pulse {
+    0%   { transform: translate(-50%,-50%) scale(1);  opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(5);  opacity: 0; }
+  }
+
+  /* ── Route draw animation ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Loading screen ── */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    transition: opacity 1s ease;
+  }
+  #loader.hide { opacity: 0; pointer-events: none; }
+
+  #loader p {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: rgba(201,169,110,0.5);
+    text-transform: uppercase;
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader"><p>cargando recuerdos...</p></div>
+
+<!-- Map -->
+<div id="map"></div>
+
+<!-- Title -->
+<div id="title-block">
+  <p class="eyebrow">madrid · memoria</p>
+  <h1>lo que dejamos<br>en las <em>calles</em></h1>
+</div>
+
+<!-- Legend -->
+<div id="legend">
+  <div class="legend-item" data-route="primera">
+    <div class="legend-dot" style="background:#7ec8e3;"></div>
+    <div class="legend-text">
+      <span class="legend-name">Primera</span>
+      <span class="legend-desc">donde no supe qué era más intenso,<br>si tu mirada o tu intelecto.</span>
+    </div>
+  </div>
+  <div class="legend-item" data-route="segunda">
+    <div class="legend-dot" style="background:#7ec8e3;"></div>
+    <div class="legend-text">
+      <span class="legend-name">Segunda</span>
+      <span class="legend-desc">donde la improvisación casi nos cobra la vida,<br>pero quizá gané algo mejor que eso.</span>
+    </div>
+  </div>
+  <div class="legend-item" data-route="tercera">
+    <div class="legend-dot" style="background:#e8a0bf;"></div>
+    <div class="legend-text">
+      <span class="legend-name">Tercera</span>
+      <span class="legend-desc">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya. <span style="color:var(--pink)">♥</span></span>
+    </div>
+  </div>
+</div>
+
+<script>
+mapboxgl.accessToken = 'pk.eyJ1Ijoiam9ybW9udGd6IiwiYSI6ImNtb2wxdmFpbjBlOGgycnNhbzJpYmlieDkifQ.LN2kpalB5crQqMsj_N0ltw';
+
+// ── GeoJSON data from KML ────────────────────────────────────────────
+const routes = {
+  primera: {
+    type: 'Feature',
+    properties: { name: 'Primera' },
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [-3.716411721680173,40.42393349390719],[-3.718514469876767,40.42374647064539],[-3.718506819466911,40.42361706921639],[-3.718447508822935,40.42347238158549],[-3.71810937066684,40.4233887681298],[-3.717645687356372,40.42320068488748],[-3.717409911148095,40.42302463493854],[-3.71715736740109,40.4228828847045],[-3.71685179424702,40.4228274208927],[-3.716724913037122,40.42279294694385],[-3.716652941420665,40.42263192531979],[-3.716661699035029,40.4224530015322],[-3.716657945241143,40.42236481986797],[-3.716512876839162,40.42233339624529],[-3.716378140401545,40.42236021042184],[-3.716220197921301,40.42243026486757],[-3.71612570009007,40.42251933010962],[-3.716126858113888,40.42261364774087],[-3.715920710325278,40.42273560815065],[-3.71575425280596,40.42284770988595],[-3.715540997936436,40.42298954157609],[-3.715380383802713,40.42301472748242],[-3.715107912767549,40.42285731548912],[-3.714783786283257,40.42269088161466],[-3.714578092166757,40.42255901834874],[-3.714375700263441,40.42262867007049],[-3.71414405639881,40.42269938364297],[-3.714001171733441,40.42261722424073],[-3.71369831528587,40.4223656806234],[-3.713388983089103,40.42210630641117],[-3.713186576535295,40.42185495275461],[-3.712993868464815,40.42160057821868],[-3.713007634812696,40.42119569867002],[-3.713058768144435,40.42079640773125],[-3.71310218093216,40.42011177209437],[-3.713148016364759,40.41946037747948],[-3.713352848838301,40.41716897976235],[-3.713436237062218,40.41655908334583],[-3.713481217557696,40.41635274894652],[-3.713614478439885,40.41517215848693],[-3.713626857696105,40.41496339477373],[-3.713301767257646,40.41497104623043],[-3.712505955837594,40.41507935309774],[-3.712397243212622,40.41461191112409],[-3.712433856509646,40.41444571813206],[-3.712532276157647,40.41440052869027],[-3.712499081774295,40.41431998176499],[-3.711917675984133,40.41413878521166],[-3.711789461644198,40.41395599316797],[-3.711489384774875,40.41395723831135],[-3.711202840966524,40.41391672605167],[-3.711115199578507,40.41388609045093],[-3.710773233951172,40.41399597489184],[-3.710485788171583,40.41404049404618],[-3.710175985723738,40.41358198349849],[-3.708978558014961,40.41379470608388],[-3.708776937930283,40.41372689628434],[-3.708526675896007,40.41376795276668],[-3.708380278397673,40.41372270844035],[-3.708197845990442,40.41360464532754],[-3.707909400110141,40.41357003275485],[-3.707622394377381,40.41341073424326],[-3.707344852700281,40.41320416811379],[-3.707448502225663,40.41249698672756],[-3.707171954247925,40.41154350393107],[-3.705449000457826,40.41203133462778],[-3.705130198560864,40.4122174624154]
+      ]
+    }
+  },
+  segunda: {
+    type: 'Feature',
+    properties: { name: 'Segunda' },
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [-3.693219460775026,40.41495314892206],[-3.693336112403792,40.41566202777638],[-3.693416312774097,40.41596576084541],[-3.694209688726232,40.41601140964757],[-3.69473614492195,40.41591550468632],[-3.694844879697813,40.41557180897768],[-3.698326149362663,40.41655489530624],[-3.698489317541191,40.41805382376098],[-3.700134146668162,40.41753694511287],[-3.702322333751642,40.41705416162781],[-3.702668495999508,40.41706095124182],[-3.703093731221952,40.41717737576996],[-3.701359993112176,40.4199520019599],[-3.701248929247051,40.41994626326844],[-3.701247437726154,40.42011836352766],[-3.70163702343165,40.42011438220485],[-3.701297490481185,40.42085393317931],[-3.700928135208298,40.4219702271147],[-3.700665538641147,40.42306138961999],[-3.700615459346795,40.42432778334593],[-3.700823988321293,40.42526301948053],[-3.701804713693966,40.42778010712088],[-3.702141132958472,40.42857011256479],[-3.702250151615194,40.42855399564593],[-3.70243967872609,40.42892582276122],[-3.702559704935521,40.42895027503325],[-3.702598940208471,40.42909120746063],[-3.702614798512761,40.42922756198992],[-3.70254771229488,40.42924926588351],[-3.702522827626225,40.42931670709242],[-3.702538297855172,40.42937503431318],[-3.702372909940599,40.42939859595637],[-3.702097309753107,40.42935745374877],[-3.701975583354427,40.42933807566625],[-3.701987414014209,40.42926728033858],[-3.701921682813296,40.42926409822867]
+      ]
+    }
+  },
+  tercera: {
+    type: 'Feature',
+    properties: { name: 'Tercera' },
+    geometry: {
+      type: 'LineString',
+      coordinates: [
+        [-3.681513499360277,40.40515491289108],[-3.681624739239485,40.40546735519215],[-3.682764055908972,40.40527900085475],[-3.682785946518787,40.40538901461838],[-3.682944795900566,40.40541040476969],[-3.682949817195056,40.40548327427244],[-3.683087809492894,40.40546127591998],[-3.683449585390593,40.40662526565826],[-3.683560852215447,40.4066248043618],[-3.683620879589079,40.40683429757727],[-3.685099565728942,40.40657878623851]
+      ]
+    }
+  }
+};
+
+const kissPoint = [-3.685087116334087, 40.40658167392031];
+
+// ── Compute bounding box for all routes ─────────────────────────────
+function getBounds() {
+  const allCoords = [
+    ...routes.primera.geometry.coordinates,
+    ...routes.segunda.geometry.coordinates,
+    ...routes.tercera.geometry.coordinates,
+    kissPoint
+  ];
+  const lngs = allCoords.map(c => c[0]);
+  const lats = allCoords.map(c => c[1]);
+  return [
+    [Math.min(...lngs) - 0.008, Math.min(...lats) - 0.008],
+    [Math.max(...lngs) + 0.008, Math.max(...lats) + 0.008]
+  ];
+}
+
+// ── Init map ─────────────────────────────────────────────────────────
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/dark-v11',
+  bounds: getBounds(),
+  fitBoundsOptions: { padding: { top: 100, bottom: 80, left: 80, right: 80 } },
+  attributionControl: false
+});
+
+map.addControl(new mapboxgl.AttributionControl({ compact: true }));
+
+// ── Draw animated line ───────────────────────────────────────────────
+function animateLine(map, sourceId, layerId, coords, color, width, delay) {
+  const steps = coords.length;
+  let step = 0;
+
+  map.addSource(sourceId, {
+    type: 'geojson',
+    data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
+  });
+
+  map.addLayer({
+    id: layerId,
+    type: 'line',
+    source: sourceId,
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: {
+      'line-color': color,
+      'line-width': width,
+      'line-opacity': 0.85
+    }
+  });
+
+  // Glow layer
+  map.addSource(sourceId + '-glow', {
+    type: 'geojson',
+    data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
+  });
+  map.addLayer({
+    id: layerId + '-glow',
+    type: 'line',
+    source: sourceId + '-glow',
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: {
+      'line-color': color,
+      'line-width': width * 4,
+      'line-opacity': 0.08,
+      'line-blur': 4
+    }
+  });
+
+  setTimeout(() => {
+    function draw() {
+      if (step <= steps) {
+        const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
+        map.getSource(sourceId).setData(slice);
+        map.getSource(sourceId + '-glow').setData(slice);
+        step++;
+        requestAnimationFrame(draw);
+      }
+    }
+    draw();
+  }, delay);
+}
+
+// ── On map load ───────────────────────────────────────────────────────
+map.on('load', () => {
+
+  // Draw routes with staggered animation
+  animateLine(map, 'route-primera', 'layer-primera', routes.primera.geometry.coordinates, '#7ec8e3', 2.5, 800);
+  animateLine(map, 'route-segunda', 'layer-segunda', routes.segunda.geometry.coordinates, '#7ec8e3', 2.5, 1600);
+  animateLine(map, 'route-tercera', 'layer-tercera', routes.tercera.geometry.coordinates, '#e8a0bf', 2.5, 2400);
+
+  // Kiss marker
+  setTimeout(() => {
+    const el = document.createElement('div');
+    el.className = 'kiss-marker';
+    el.innerHTML = `<div class="core"></div><div class="ring"></div><div class="ring"></div>`;
+
+    const popup = new mapboxgl.Popup({
+      className: 'kiss-popup',
+      offset: 18,
+      closeButton: false,
+      closeOnClick: false
+    }).setHTML(`
+      <div class="popup-inner">
+        <p class="label">el primero ♥</p>
+        <p class="text">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya.</p>
+      </div>
+    `);
+
+    new mapboxgl.Marker({ element: el, anchor: 'center' })
+      .setLngLat(kissPoint)
+      .setPopup(popup)
+      .addTo(map);
+
+    el.addEventListener('click', () => popup.isOpen() ? popup.remove() : popup.addTo(map));
+
+    // Show popup automatically after a moment
+    setTimeout(() => popup.addTo(map), 600);
+  }, 3200);
+
+  // Show UI
+  setTimeout(() => {
+    document.getElementById('map').classList.add('loaded');
+    document.getElementById('title-block').classList.add('show');
+    document.getElementById('legend').classList.add('show');
+    document.getElementById('loader').classList.add('hide');
+  }, 400);
+});
+
+// ── Legend hover: highlight route ────────────────────────────────────
+document.querySelectorAll('.legend-item').forEach(item => {
+  const route = item.dataset.route;
+  item.addEventListener('mouseenter', () => {
+    ['primera','segunda','tercera'].forEach(r => {
+      const w = r === route ? 4.5 : 1.5;
+      const op = r === route ? 1 : 0.25;
+      if (map.getLayer('layer-' + r)) {
+        map.setPaintProperty('layer-' + r, 'line-width', w);
+        map.setPaintProperty('layer-' + r, 'line-opacity', op);
+      }
+    });
+  });
+  item.addEventListener('mouseleave', () => {
+    ['primera','segunda','tercera'].forEach(r => {
+      if (map.getLayer('layer-' + r)) {
+        map.setPaintProperty('layer-' + r, 'line-width', 2.5);
+        map.setPaintProperty('layer-' + r, 'line-opacity', 0.85);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
