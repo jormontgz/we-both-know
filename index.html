@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -10,283 +11,286 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --pink:   #e8a0bf;
-    --gold:   #c9a96e;
-    --cream:  #f5ede0;
-    --dark:   #0e0c0a;
-    --muted:  rgba(245,237,224,0.45);
-  }
+:root {
+–pink:   #e8a0bf;
+–gold:   #c9a96e;
+–cream:  #f5ede0;
+–dark:   #0e0c0a;
+–muted:  rgba(245,237,224,0.45);
+}
 
-  html, body {
-    width: 100%; height: 100%;
-    background: var(--dark);
-    overflow: hidden;
-    font-family: 'Cormorant Garamond', serif;
-  }
+html, body {
+width: 100%; height: 100%;
+background: var(–dark);
+overflow: hidden;
+font-family: ‘Cormorant Garamond’, serif;
+}
 
-  #map {
-    position: fixed;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 1.8s ease;
-  }
-  #map.loaded { opacity: 1; }
+#map {
+position: fixed;
+inset: 0;
+opacity: 0;
+transition: opacity 1.8s ease;
+}
+#map.loaded { opacity: 1; }
 
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-    opacity: 0.35;
-    z-index: 50;
-  }
+body::after {
+content: ‘’;
+position: fixed;
+inset: 0;
+pointer-events: none;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’ opacity=‘0.05’/%3E%3C/svg%3E”);
+opacity: 0.35;
+z-index: 50;
+}
 
-  /* ── Title ── */
-  #title-block {
-    position: fixed;
-    top: 1.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
-    text-align: center;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 1.2s ease 1s;
-    white-space: nowrap;
-  }
-  #title-block.show { opacity: 1; }
-  #title-block .eyebrow {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.45em;
-    color: var(--gold);
-    text-transform: uppercase;
-    margin-bottom: 0.4rem;
-  }
-  #title-block h1 {
-    font-size: clamp(1.2rem, 3vw, 1.8rem);
-    font-weight: 300;
-    font-style: italic;
-    color: var(--cream);
-    letter-spacing: 0.05em;
-    line-height: 1.2;
-  }
-  #title-block h1 em { font-style: normal; color: var(--pink); }
+/* ── Title — left aligned ── */
+#title-block {
+position: fixed;
+top: 1.5rem;
+left: 1.8rem;
+z-index: 20;
+text-align: left;
+pointer-events: none;
+opacity: 0;
+transition: opacity 1.2s ease 1s;
+}
+#title-block.show { opacity: 1; }
+#title-block .eyebrow {
+font-family: ‘Space Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.45em;
+color: var(–gold);
+text-transform: uppercase;
+margin-bottom: 0.4rem;
+}
+#title-block h1 {
+font-size: clamp(1.2rem, 3vw, 1.8rem);
+font-weight: 300;
+font-style: italic;
+color: var(–cream);
+letter-spacing: 0.05em;
+line-height: 1.2;
+}
+#title-block h1 em { font-style: normal; color: var(–pink); }
 
-  /* ── Counters ── */
-  #counters {
-    position: fixed;
-    top: 1.5rem;
-    right: 1.8rem;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    opacity: 0;
-    transition: opacity 1.2s ease 1.6s;
-    text-align: right;
-  }
-  #counters.show { opacity: 1; }
-  .counter-item { display: flex; flex-direction: column; gap: 1px; }
-  .counter-label {
-    font-family: 'Space Mono', monospace;
-    font-size: 8px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-  .counter-value {
-    font-size: clamp(0.95rem, 2.2vw, 1.25rem);
-    font-weight: 300;
-    color: var(--cream);
-    line-height: 1.1;
-  }
-  .counter-value em { font-style: normal; color: var(--pink); font-size: 0.78em; }
+/* ── Counters ── */
+#counters {
+position: fixed;
+top: 1.5rem;
+right: 1.8rem;
+z-index: 20;
+display: flex;
+flex-direction: column;
+gap: 0.6rem;
+opacity: 0;
+transition: opacity 1.2s ease 1.6s;
+text-align: right;
+}
+#counters.show { opacity: 1; }
+.counter-item { display: flex; flex-direction: column; gap: 1px; }
+.counter-label {
+font-family: ‘Space Mono’, monospace;
+font-size: 8px;
+letter-spacing: 0.3em;
+text-transform: uppercase;
+color: var(–gold);
+}
+.counter-value {
+font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+font-weight: 300;
+color: var(–cream);
+line-height: 1.1;
+}
+.counter-value em { font-style: normal; color: var(–pink); font-size: 0.78em; }
 
-  /* ── Legend ── */
-  #legend {
-    position: fixed;
-    left: 1.8rem;
-    bottom: 2.5rem;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    opacity: 0;
-    transition: opacity 1.2s ease 1.4s;
-  }
-  #legend.show { opacity: 1; }
-  .legend-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    cursor: pointer;
-    max-width: 260px;
-  }
-  .legend-dot {
-    flex-shrink: 0;
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    margin-top: 5px;
-    transition: transform 0.3s;
-  }
-  .legend-item:hover .legend-dot,
-  .legend-item:active .legend-dot { transform: scale(1.6); }
-  .legend-text { display: flex; flex-direction: column; gap: 2px; }
-  .legend-name {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-  .legend-desc {
-    font-size: clamp(0.72rem, 1.4vw, 0.85rem);
-    font-style: italic;
-    color: var(--muted);
-    line-height: 1.4;
-    transition: color 0.3s;
-  }
-  .legend-item:hover .legend-desc,
-  .legend-item:active .legend-desc { color: var(--cream); }
+/* ── Legend ── */
+#legend {
+position: fixed;
+left: 1.8rem;
+bottom: 2.5rem;
+z-index: 20;
+display: flex;
+flex-direction: column;
+gap: 1rem;
+opacity: 0;
+transition: opacity 1.2s ease 1.4s;
+}
+#legend.show { opacity: 1; }
+.legend-item {
+display: flex;
+align-items: flex-start;
+gap: 0.75rem;
+cursor: pointer;
+max-width: 260px;
+}
+.legend-dot {
+flex-shrink: 0;
+width: 10px; height: 10px;
+border-radius: 50%;
+margin-top: 5px;
+transition: transform 0.3s;
+}
+.legend-item:hover .legend-dot,
+.legend-item:active .legend-dot { transform: scale(1.6); }
+.legend-text { display: flex; flex-direction: column; gap: 2px; }
+.legend-name {
+font-family: ‘Space Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.3em;
+text-transform: uppercase;
+color: var(–gold);
+}
+.legend-desc {
+font-size: clamp(0.72rem, 1.4vw, 0.85rem);
+font-style: italic;
+color: var(–muted);
+line-height: 1.4;
+transition: color 0.3s;
+}
+.legend-item:hover .legend-desc,
+.legend-item:active .legend-desc { color: var(–cream); }
 
-  /* ── Popup style ── */
-  .map-popup .mapboxgl-popup-content {
-    background: rgba(14,12,10,0.92) !important;
-    border: 1px solid rgba(232,160,191,0.25) !important;
-    border-radius: 3px !important;
-    padding: 0.75rem 1rem !important;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 0 28px rgba(232,160,191,0.12) !important;
-    font-family: 'Cormorant Garamond', serif;
-  }
-  .map-popup .mapboxgl-popup-tip { display: none !important; }
-  .map-popup .mapboxgl-popup-close-button {
-    color: rgba(201,169,110,0.7) !important;
-    font-size: 14px !important;
-    padding: 4px 7px !important;
-    background: none !important;
-  }
-  .popup-inner .plabel {
-    font-family: 'Space Mono', monospace;
-    font-size: 8px;
-    letter-spacing: 0.4em;
-    text-transform: uppercase;
-    color: var(--pink);
-    margin-bottom: 0.35rem;
-  }
-  .popup-inner .ptext {
-    font-size: 0.9rem;
-    font-style: italic;
-    color: var(--cream);
-    line-height: 1.5;
-    max-width: 220px;
-  }
+/* ── Popup style ── */
+.map-popup .mapboxgl-popup-content {
+background: rgba(14,12,10,0.92) !important;
+border: 1px solid rgba(232,160,191,0.25) !important;
+border-radius: 3px !important;
+padding: 0.75rem 1rem !important;
+backdrop-filter: blur(10px);
+box-shadow: 0 0 28px rgba(232,160,191,0.12) !important;
+font-family: ‘Cormorant Garamond’, serif;
+}
+.map-popup .mapboxgl-popup-tip { display: none !important; }
+.map-popup .mapboxgl-popup-close-button {
+color: rgba(201,169,110,0.7) !important;
+font-size: 14px !important;
+padding: 4px 7px !important;
+background: none !important;
+}
+.popup-inner .plabel {
+font-family: ‘Space Mono’, monospace;
+font-size: 8px;
+letter-spacing: 0.4em;
+text-transform: uppercase;
+color: var(–pink);
+margin-bottom: 0.35rem;
+}
+.popup-inner .ptext {
+font-size: 0.9rem;
+font-style: italic;
+color: var(–cream);
+line-height: 1.5;
+max-width: 220px;
+}
 
-  /* ── Route toast ── */
-  #route-toast {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 30;
-    text-align: center;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  #route-toast.show { opacity: 1; }
-  .toast-name {
-    font-family: 'Space Mono', monospace;
-    font-size: 9px;
-    letter-spacing: 0.5em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 0.4rem;
-  }
-  .toast-text {
-    font-size: clamp(0.95rem, 2.8vw, 1.3rem);
-    font-style: italic;
-    color: var(--cream);
-    line-height: 1.5;
-    text-shadow: 0 2px 24px rgba(0,0,0,0.9);
-  }
+/* ── Route toast ── */
+#route-toast {
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+z-index: 30;
+text-align: center;
+pointer-events: none;
+opacity: 0;
+transition: opacity 0.5s ease;
+}
+#route-toast.show { opacity: 1; }
+.toast-name {
+font-family: ‘Space Mono’, monospace;
+font-size: 9px;
+letter-spacing: 0.5em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 0.4rem;
+}
+.toast-text {
+font-size: clamp(0.95rem, 2.8vw, 1.3rem);
+font-style: italic;
+color: var(–cream);
+line-height: 1.5;
+text-shadow: 0 2px 24px rgba(0,0,0,0.9);
+}
 
-  /* ── Kiss marker ── */
-  .kiss-marker { position: relative; width: 16px; height: 16px; cursor: pointer; }
-  .kiss-marker .core {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%,-50%);
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    background: var(--pink);
-    box-shadow: 0 0 8px var(--pink);
-    z-index: 2;
-  }
-  .kiss-marker .ring {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%,-50%) scale(1);
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    border: 1.5px solid var(--pink);
-    animation: kiss-pulse 2s ease-out infinite;
-    opacity: 0;
-  }
-  .kiss-marker .ring:nth-child(3) { animation-delay: 0.7s; }
-  .kiss-marker .ring:nth-child(4) { animation-delay: 1.4s; }
-  @keyframes kiss-pulse {
-    0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.8; }
-    100% { transform: translate(-50%,-50%) scale(5); opacity: 0; }
-  }
+/* ── Date hito marker ── */
+.hito-marker {
+position: relative;
+width: 8px;
+height: 8px;
+cursor: pointer;
+}
+.hito-marker .core {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%,-50%);
+width: 8px; height: 8px;
+border-radius: 50%;
+background: var(–gold);
+box-shadow: 0 0 6px var(–gold);
+z-index: 2;
+}
+.hito-marker .ring {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%,-50%) scale(1);
+width: 8px; height: 8px;
+border-radius: 50%;
+border: 1px solid var(–gold);
+animation: hito-pulse 2.4s ease-out infinite;
+opacity: 0;
+}
+.hito-marker .ring:nth-child(3) { animation-delay: 0.8s; }
+@keyframes hito-pulse {
+0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+}
 
-  /* ── Loader ── */
-  #loader {
-    position: fixed; inset: 0;
-    background: var(--dark);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 100;
-    transition: opacity 1s ease;
-  }
-  #loader.hide { opacity: 0; pointer-events: none; }
-  #loader p {
-    font-family: 'Space Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.4em;
-    color: rgba(201,169,110,0.5);
-    text-transform: uppercase;
-    animation: blink 1.4s ease-in-out infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+/* ── Loader ── */
+#loader {
+position: fixed; inset: 0;
+background: var(–dark);
+display: flex; align-items: center; justify-content: center;
+z-index: 100;
+transition: opacity 1s ease;
+}
+#loader.hide { opacity: 0; pointer-events: none; }
+#loader p {
+font-family: ‘Space Mono’, monospace;
+font-size: 10px;
+letter-spacing: 0.4em;
+color: rgba(201,169,110,0.5);
+text-transform: uppercase;
+animation: blink 1.4s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
 
-  @media (max-width: 480px) {
-    #legend { left: 1rem; bottom: 1.5rem; }
-    #counters { right: 1rem; top: 1rem; }
-    #title-block { top: 1rem; }
-    .legend-item { max-width: 190px; }
-  }
+@media (max-width: 480px) {
+#legend { left: 1rem; bottom: 1.5rem; }
+#counters { right: 1rem; top: 1rem; }
+#title-block { top: 1rem; left: 1rem; }
+.legend-item { max-width: 190px; }
+}
 </style>
+
 </head>
 <body>
 
-<div id="loader"><p>cargando recuerdos...</p></div>
+<div id="loader"><p>recordando rutas...</p></div>
 <div id="map"></div>
 
 <div id="title-block">
-  <p class="eyebrow">madrid · memoria</p>
+  <p class="eyebrow">madrid · memento</p>
   <h1>lo que dejamos<br>en las <em>calles</em></h1>
 </div>
 
 <div id="counters">
   <div class="counter-item">
-    <span class="counter-label">hablando</span>
+    <span class="counter-label">since day 1</span>
     <span class="counter-value" id="days-talking">—</span>
   </div>
   <div class="counter-item">
-    <span class="counter-label">desde el primer beso</span>
+    <span class="counter-label">29/04/2026</span>
     <span class="counter-value" id="days-kiss">—</span>
   </div>
 </div>
@@ -308,14 +312,14 @@
     <div class="legend-dot" style="background:#7ec8e3;"></div>
     <div class="legend-text">
       <span class="legend-name">Segunda</span>
-      <span class="legend-desc">donde la improvisación casi nos cobra la vida,<br>pero quizá gané algo mejor que eso.</span>
+      <span class="legend-desc">donde la improvisación casi nos cobra la vida.</span>
     </div>
   </div>
   <div class="legend-item" data-route="tercera">
     <div class="legend-dot" style="background:#e8a0bf;"></div>
     <div class="legend-text">
       <span class="legend-name">Tercera</span>
-      <span class="legend-desc">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya. <span style="color:var(--pink)">♥</span></span>
+      <span class="legend-desc">cuando supe que la vainilla<br>definitivamente era tu esencia. <span style="color:var(--pink)">♥</span></span>
     </div>
   </div>
 </div>
@@ -357,8 +361,8 @@ const routeData = [
   {
     id: 'segunda', color: '#7ec8e3',
     label: 'Segunda ruta',
-    toastText: 'donde la improvisación casi nos cobra la vida,\npero quizá gané algo mejor que eso.',
-    popupText: 'donde la improvisación casi nos cobra la vida,<br>pero quizá gané algo mejor que eso.',
+    toastText: 'donde la improvisación casi nos cobra la vida.',
+    popupText: 'donde la improvisación casi nos cobra la vida.',
     coords: [
       [-3.693219460775026,40.41495314892206],[-3.693336112403792,40.41566202777638],[-3.693416312774097,40.41596576084541],[-3.694209688726232,40.41601140964757],[-3.69473614492195,40.41591550468632],[-3.694844879697813,40.41557180897768],[-3.698326149362663,40.41655489530624],[-3.698489317541191,40.41805382376098],[-3.700134146668162,40.41753694511287],[-3.702322333751642,40.41705416162781],[-3.702668495999508,40.41706095124182],[-3.703093731221952,40.41717737576996],[-3.701359993112176,40.4199520019599],[-3.701248929247051,40.41994626326844],[-3.701247437726154,40.42011836352766],[-3.70163702343165,40.42011438220485],[-3.701297490481185,40.42085393317931],[-3.700928135208298,40.4219702271147],[-3.700665538641147,40.42306138961999],[-3.700615459346795,40.42432778334593],[-3.700823988321293,40.42526301948053],[-3.701804713693966,40.42778010712088],[-3.702141132958472,40.42857011256479],[-3.702250151615194,40.42855399564593],[-3.70243967872609,40.42892582276122],[-3.702559704935521,40.42895027503325],[-3.702598940208471,40.42909120746063],[-3.702614798512761,40.42922756198992],[-3.70254771229488,40.42924926588351],[-3.702522827626225,40.42931670709242],[-3.702538297855172,40.42937503431318],[-3.702372909940599,40.42939859595637],[-3.702097309753107,40.42935745374877],[-3.701975583354427,40.42933807566625],[-3.701987414014209,40.42926728033858],[-3.701921682813296,40.42926409822867]
     ]
@@ -366,8 +370,8 @@ const routeData = [
   {
     id: 'tercera', color: '#e8a0bf',
     label: 'Tercera ruta',
-    toastText: 'cuando por fin supe que la vainilla\nrepresenta totalmente la esencia tuya.',
-    popupText: 'cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya. ♥',
+    toastText: 'cuando supe que la vainilla\ndefinitivamente era tu esencia.',
+    popupText: 'cuando supe que la vainilla<br>definitivamente era tu esencia.',
     coords: [
       [-3.681513499360277,40.40515491289108],[-3.681624739239485,40.40546735519215],[-3.682764055908972,40.40527900085475],[-3.682785946518787,40.40538901461838],[-3.682944795900566,40.40541040476969],[-3.682949817195056,40.40548327427244],[-3.683087809492894,40.40546127591998],[-3.683449585390593,40.40662526565826],[-3.683560852215447,40.4066248043618],[-3.683620879589079,40.40683429757727],[-3.685099565728942,40.40657878623851]
     ]
@@ -408,10 +412,12 @@ function showToast(name, text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-// ── Draw animated line ────────────────────────────────────────────────
+// ── Draw animated line (slower: 1 step every 2 frames) ───────────────
 function animateLine(route, onDone) {
   const { id, color, coords } = route;
   let step = 0;
+  let frameCount = 0;
+  const STEP_EVERY = 2; // draw one point every N animation frames → slower
 
   map.addSource(id, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
   map.addLayer({ id: 'layer-' + id, type: 'line', source: id,
@@ -425,7 +431,6 @@ function animateLine(route, onDone) {
     paint: { 'line-color': color, 'line-width': 10, 'line-opacity': 0.07, 'line-blur': 4 }
   });
 
-  // Wide invisible hit target
   map.addSource(id + '-hit', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: coords } } });
   map.addLayer({ id: 'layer-' + id + '-hit', type: 'line', source: id + '-hit',
     layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -433,13 +438,19 @@ function animateLine(route, onDone) {
   });
 
   function draw() {
+    frameCount++;
+    if (frameCount % STEP_EVERY === 0) {
+      if (step <= coords.length) {
+        const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
+        map.getSource(id).setData(slice);
+        map.getSource(id + '-glow').setData(slice);
+        step++;
+      }
+    }
     if (step <= coords.length) {
-      const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
-      map.getSource(id).setData(slice);
-      map.getSource(id + '-glow').setData(slice);
-      step++;
-      if (step <= coords.length) requestAnimationFrame(draw);
-      else if (onDone) onDone();
+      requestAnimationFrame(draw);
+    } else if (onDone) {
+      onDone();
     }
   }
   draw();
@@ -449,7 +460,10 @@ function animateLine(route, onDone) {
 let activePopup = null;
 function showRoutePopup(route, lngLat) {
   if (activePopup) { activePopup.remove(); activePopup = null; }
-  activePopup = new mapboxgl.Popup({ className: 'map-popup', offset: 12, closeButton: true, closeOnClick: false, maxWidth: '260px' })
+  activePopup = new mapboxgl.Popup({
+    className: 'map-popup', offset: 12,
+    closeButton: true, closeOnClick: false, maxWidth: '260px'
+  })
     .setLngLat(lngLat)
     .setHTML(`<div class="popup-inner"><p class="plabel">${route.label}</p><p class="ptext">${route.popupText}</p></div>`)
     .addTo(map);
@@ -458,9 +472,8 @@ function showRoutePopup(route, lngLat) {
 // ── Map load ──────────────────────────────────────────────────────────
 map.on('load', () => {
 
-  const GAP = 500;
+  const GAP = 600;
 
-  // Secuencia cronológica: Primera → Segunda → Tercera → beso
   setTimeout(() => {
     showToast(routeData[0].label, routeData[0].toastText);
     animateLine(routeData[0], () => {
@@ -471,18 +484,19 @@ map.on('load', () => {
             showToast(routeData[2].label, routeData[2].toastText);
             animateLine(routeData[2], () => {
               setTimeout(() => {
-                // Marcador del beso
-                const el = document.createElement('div');
-                el.className = 'kiss-marker';
-                el.innerHTML = `<div class="core"></div><div class="ring"></div><div class="ring"></div>`;
 
-                const kissPopup = new mapboxgl.Popup({
-                  className: 'map-popup', offset: 18,
-                  closeButton: true, closeOnClick: false, maxWidth: '240px'
+                // ── Date hito marker (replaces kiss marker) ──────────
+                const el = document.createElement('div');
+                el.className = 'hito-marker';
+                el.innerHTML = `<div class="core"></div><div class="ring"></div>`;
+
+                const hitoPopup = new mapboxgl.Popup({
+                  className: 'map-popup', offset: 14,
+                  closeButton: true, closeOnClick: false, maxWidth: '220px'
                 }).setHTML(`
                   <div class="popup-inner">
-                    <p class="plabel">el primero · 29 abril ♥</p>
-                    <p class="ptext">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya.</p>
+                    <p class="plabel">29 · 04 · 2026</p>
+                    <p class="ptext">cuando supe que la vainilla<br>definitivamente era tu esencia.</p>
                   </div>
                 `);
 
@@ -491,11 +505,12 @@ map.on('load', () => {
                   .addTo(map);
 
                 el.addEventListener('click', () => {
-                  if (kissPopup.isOpen()) { kissPopup.remove(); }
-                  else { if (activePopup) { activePopup.remove(); activePopup = null; } kissPopup.addTo(map); }
+                  if (hitoPopup.isOpen()) { hitoPopup.remove(); }
+                  else { if (activePopup) { activePopup.remove(); activePopup = null; } hitoPopup.addTo(map); }
                 });
 
-                setTimeout(() => kissPopup.addTo(map), 400);
+                setTimeout(() => hitoPopup.addTo(map), 400);
+
               }, GAP);
             });
           }, GAP);
@@ -544,5 +559,6 @@ document.querySelectorAll('.legend-item').forEach(item => {
   item.addEventListener('touchend', reset, { passive: true });
 });
 </script>
+
 </body>
 </html>
