@@ -25,7 +25,6 @@
     font-family: 'Cormorant Garamond', serif;
   }
 
-  /* ── Map ── */
   #map {
     position: fixed;
     inset: 0;
@@ -34,21 +33,20 @@
   }
   #map.loaded { opacity: 1; }
 
-  /* ── Grain overlay ── */
-  #map::after {
+  body::after {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0;
     pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
-    opacity: 0.4;
-    z-index: 5;
+    opacity: 0.35;
+    z-index: 50;
   }
 
-  /* ── Top title ── */
+  /* ── Title ── */
   #title-block {
     position: fixed;
-    top: 2rem;
+    top: 1.5rem;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
@@ -56,9 +54,9 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 1.2s ease 1s;
+    white-space: nowrap;
   }
   #title-block.show { opacity: 1; }
-
   #title-block .eyebrow {
     font-family: 'Space Mono', monospace;
     font-size: 9px;
@@ -68,19 +66,46 @@
     margin-bottom: 0.4rem;
   }
   #title-block h1 {
-    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
     font-weight: 300;
     font-style: italic;
     color: var(--cream);
     letter-spacing: 0.05em;
     line-height: 1.2;
   }
-  #title-block h1 em {
-    font-style: normal;
-    color: var(--pink);
-  }
+  #title-block h1 em { font-style: normal; color: var(--pink); }
 
-  /* ── Sidebar legend ── */
+  /* ── Counters ── */
+  #counters {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.8rem;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    opacity: 0;
+    transition: opacity 1.2s ease 1.6s;
+    text-align: right;
+  }
+  #counters.show { opacity: 1; }
+  .counter-item { display: flex; flex-direction: column; gap: 1px; }
+  .counter-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .counter-value {
+    font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+  .counter-value em { font-style: normal; color: var(--pink); font-size: 0.78em; }
+
+  /* ── Legend ── */
   #legend {
     position: fixed;
     left: 1.8rem;
@@ -93,30 +118,23 @@
     transition: opacity 1.2s ease 1.4s;
   }
   #legend.show { opacity: 1; }
-
   .legend-item {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
     cursor: pointer;
-    max-width: 280px;
+    max-width: 260px;
   }
-
   .legend-dot {
     flex-shrink: 0;
-    width: 10px;
-    height: 10px;
+    width: 10px; height: 10px;
     border-radius: 50%;
     margin-top: 5px;
     transition: transform 0.3s;
   }
-  .legend-item:hover .legend-dot { transform: scale(1.6); }
-
-  .legend-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
+  .legend-item:hover .legend-dot,
+  .legend-item:active .legend-dot { transform: scale(1.6); }
+  .legend-text { display: flex; flex-direction: column; gap: 2px; }
   .legend-name {
     font-family: 'Space Mono', monospace;
     font-size: 9px;
@@ -125,53 +143,79 @@
     color: var(--gold);
   }
   .legend-desc {
-    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+    font-size: clamp(0.72rem, 1.4vw, 0.85rem);
     font-style: italic;
     color: var(--muted);
     line-height: 1.4;
     transition: color 0.3s;
   }
-  .legend-item:hover .legend-desc { color: var(--cream); }
+  .legend-item:hover .legend-desc,
+  .legend-item:active .legend-desc { color: var(--cream); }
 
-  /* ── Kiss marker popup ── */
-  .kiss-popup {
-    background: rgba(14,12,10,0.88) !important;
-    border: 1px solid rgba(232,160,191,0.35) !important;
+  /* ── Popup style ── */
+  .map-popup .mapboxgl-popup-content {
+    background: rgba(14,12,10,0.92) !important;
+    border: 1px solid rgba(232,160,191,0.25) !important;
     border-radius: 3px !important;
-    padding: 0.8rem 1.1rem !important;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 0 30px rgba(232,160,191,0.15) !important;
-    color: var(--cream);
+    padding: 0.75rem 1rem !important;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 28px rgba(232,160,191,0.12) !important;
     font-family: 'Cormorant Garamond', serif;
   }
-  .kiss-popup .mapboxgl-popup-content {
-    background: transparent !important;
-    padding: 0 !important;
-    box-shadow: none !important;
+  .map-popup .mapboxgl-popup-tip { display: none !important; }
+  .map-popup .mapboxgl-popup-close-button {
+    color: rgba(201,169,110,0.7) !important;
+    font-size: 14px !important;
+    padding: 4px 7px !important;
+    background: none !important;
   }
-  .kiss-popup .mapboxgl-popup-tip { display: none !important; }
-
-  .popup-inner .label {
+  .popup-inner .plabel {
     font-family: 'Space Mono', monospace;
     font-size: 8px;
     letter-spacing: 0.4em;
     text-transform: uppercase;
     color: var(--pink);
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.35rem;
   }
-  .popup-inner .text {
-    font-size: 0.95rem;
+  .popup-inner .ptext {
+    font-size: 0.9rem;
     font-style: italic;
     color: var(--cream);
-    line-height: 1.4;
+    line-height: 1.5;
+    max-width: 220px;
   }
 
-  /* ── Pulse ring (kiss marker) ── */
-  .kiss-marker {
-    position: relative;
-    width: 16px;
-    height: 16px;
+  /* ── Route toast ── */
+  #route-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
   }
+  #route-toast.show { opacity: 1; }
+  .toast-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+  .toast-text {
+    font-size: clamp(0.95rem, 2.8vw, 1.3rem);
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.5;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.9);
+  }
+
+  /* ── Kiss marker ── */
+  .kiss-marker { position: relative; width: 16px; height: 16px; cursor: pointer; }
   .kiss-marker .core {
     position: absolute;
     top: 50%; left: 50%;
@@ -194,32 +238,20 @@
   }
   .kiss-marker .ring:nth-child(3) { animation-delay: 0.7s; }
   .kiss-marker .ring:nth-child(4) { animation-delay: 1.4s; }
-
   @keyframes kiss-pulse {
-    0%   { transform: translate(-50%,-50%) scale(1);  opacity: 0.8; }
-    100% { transform: translate(-50%,-50%) scale(5);  opacity: 0; }
+    0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(5); opacity: 0; }
   }
 
-  /* ── Route draw animation ── */
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ── Loading screen ── */
+  /* ── Loader ── */
   #loader {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: var(--dark);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     z-index: 100;
     transition: opacity 1s ease;
   }
   #loader.hide { opacity: 0; pointer-events: none; }
-
   #loader p {
     font-family: 'Space Mono', monospace;
     font-size: 10px;
@@ -228,27 +260,42 @@
     text-transform: uppercase;
     animation: blink 1.4s ease-in-out infinite;
   }
-  @keyframes blink {
-    0%,100% { opacity: 0.3; }
-    50% { opacity: 1; }
+  @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  @media (max-width: 480px) {
+    #legend { left: 1rem; bottom: 1.5rem; }
+    #counters { right: 1rem; top: 1rem; }
+    #title-block { top: 1rem; }
+    .legend-item { max-width: 190px; }
   }
 </style>
 </head>
 <body>
 
-<!-- Loader -->
 <div id="loader"><p>cargando recuerdos...</p></div>
-
-<!-- Map -->
 <div id="map"></div>
 
-<!-- Title -->
 <div id="title-block">
   <p class="eyebrow">madrid · memoria</p>
   <h1>lo que dejamos<br>en las <em>calles</em></h1>
 </div>
 
-<!-- Legend -->
+<div id="counters">
+  <div class="counter-item">
+    <span class="counter-label">hablando</span>
+    <span class="counter-value" id="days-talking">—</span>
+  </div>
+  <div class="counter-item">
+    <span class="counter-label">desde el primer beso</span>
+    <span class="counter-value" id="days-kiss">—</span>
+  </div>
+</div>
+
+<div id="route-toast">
+  <p class="toast-name" id="toast-name"></p>
+  <p class="toast-text" id="toast-text"></p>
+</div>
+
 <div id="legend">
   <div class="legend-item" data-route="primera">
     <div class="legend-dot" style="background:#7ec8e3;"></div>
@@ -274,192 +321,227 @@
 </div>
 
 <script>
-mapboxgl.accessToken = 'pk.eyJ1Ijoiam9ybW9udGd6IiwiYSI6ImNtb2wxdmFpbjBlOGgycnNhbzJpYmlieDkifQ.LN2kpalB5crQqMsj_N0ltw';
+mapboxgl.accessToken = 'pk.eyJ1Ijoiam9ybW9udGd6IiwiYSI6ImNtb2wzamQzazBlaXAycnNieGgzamQyMWUifQ.4zbEIuBF1v07NG5JhkM6YQ';
 
-// ── GeoJSON data from KML ────────────────────────────────────────────
-const routes = {
-  primera: {
-    type: 'Feature',
-    properties: { name: 'Primera' },
-    geometry: {
-      type: 'LineString',
-      coordinates: [
-        [-3.716411721680173,40.42393349390719],[-3.718514469876767,40.42374647064539],[-3.718506819466911,40.42361706921639],[-3.718447508822935,40.42347238158549],[-3.71810937066684,40.4233887681298],[-3.717645687356372,40.42320068488748],[-3.717409911148095,40.42302463493854],[-3.71715736740109,40.4228828847045],[-3.71685179424702,40.4228274208927],[-3.716724913037122,40.42279294694385],[-3.716652941420665,40.42263192531979],[-3.716661699035029,40.4224530015322],[-3.716657945241143,40.42236481986797],[-3.716512876839162,40.42233339624529],[-3.716378140401545,40.42236021042184],[-3.716220197921301,40.42243026486757],[-3.71612570009007,40.42251933010962],[-3.716126858113888,40.42261364774087],[-3.715920710325278,40.42273560815065],[-3.71575425280596,40.42284770988595],[-3.715540997936436,40.42298954157609],[-3.715380383802713,40.42301472748242],[-3.715107912767549,40.42285731548912],[-3.714783786283257,40.42269088161466],[-3.714578092166757,40.42255901834874],[-3.714375700263441,40.42262867007049],[-3.71414405639881,40.42269938364297],[-3.714001171733441,40.42261722424073],[-3.71369831528587,40.4223656806234],[-3.713388983089103,40.42210630641117],[-3.713186576535295,40.42185495275461],[-3.712993868464815,40.42160057821868],[-3.713007634812696,40.42119569867002],[-3.713058768144435,40.42079640773125],[-3.71310218093216,40.42011177209437],[-3.713148016364759,40.41946037747948],[-3.713352848838301,40.41716897976235],[-3.713436237062218,40.41655908334583],[-3.713481217557696,40.41635274894652],[-3.713614478439885,40.41517215848693],[-3.713626857696105,40.41496339477373],[-3.713301767257646,40.41497104623043],[-3.712505955837594,40.41507935309774],[-3.712397243212622,40.41461191112409],[-3.712433856509646,40.41444571813206],[-3.712532276157647,40.41440052869027],[-3.712499081774295,40.41431998176499],[-3.711917675984133,40.41413878521166],[-3.711789461644198,40.41395599316797],[-3.711489384774875,40.41395723831135],[-3.711202840966524,40.41391672605167],[-3.711115199578507,40.41388609045093],[-3.710773233951172,40.41399597489184],[-3.710485788171583,40.41404049404618],[-3.710175985723738,40.41358198349849],[-3.708978558014961,40.41379470608388],[-3.708776937930283,40.41372689628434],[-3.708526675896007,40.41376795276668],[-3.708380278397673,40.41372270844035],[-3.708197845990442,40.41360464532754],[-3.707909400110141,40.41357003275485],[-3.707622394377381,40.41341073424326],[-3.707344852700281,40.41320416811379],[-3.707448502225663,40.41249698672756],[-3.707171954247925,40.41154350393107],[-3.705449000457826,40.41203133462778],[-3.705130198560864,40.4122174624154]
-      ]
-    }
+// ── Fechas ────────────────────────────────────────────────────────────
+const DATE_START = new Date('2025-04-22T00:00:00');
+const DATE_KISS  = new Date('2025-04-29T00:00:00');
+
+function daysSince(date) {
+  return Math.floor((Date.now() - date) / 86400000);
+}
+
+function updateCounters() {
+  const t = daysSince(DATE_START);
+  const k = daysSince(DATE_KISS);
+  document.getElementById('days-talking').innerHTML =
+    `${t} <em>día${t !== 1 ? 's' : ''}</em>`;
+  document.getElementById('days-kiss').innerHTML = k === 0
+    ? `<em>hoy ♥</em>`
+    : `${k} <em>día${k !== 1 ? 's' : ''}</em>`;
+}
+updateCounters();
+setInterval(updateCounters, 60000);
+
+// ── Rutas ─────────────────────────────────────────────────────────────
+const routeData = [
+  {
+    id: 'primera', color: '#7ec8e3',
+    label: 'Primera ruta',
+    toastText: 'donde no supe qué era más intenso,\nsi tu mirada o tu intelecto.',
+    popupText: 'donde no supe qué era más intenso,<br>si tu mirada o tu intelecto.',
+    coords: [
+      [-3.716411721680173,40.42393349390719],[-3.718514469876767,40.42374647064539],[-3.718506819466911,40.42361706921639],[-3.718447508822935,40.42347238158549],[-3.71810937066684,40.4233887681298],[-3.717645687356372,40.42320068488748],[-3.717409911148095,40.42302463493854],[-3.71715736740109,40.4228828847045],[-3.71685179424702,40.4228274208927],[-3.716724913037122,40.42279294694385],[-3.716652941420665,40.42263192531979],[-3.716661699035029,40.4224530015322],[-3.716657945241143,40.42236481986797],[-3.716512876839162,40.42233339624529],[-3.716378140401545,40.42236021042184],[-3.716220197921301,40.42243026486757],[-3.71612570009007,40.42251933010962],[-3.716126858113888,40.42261364774087],[-3.715920710325278,40.42273560815065],[-3.71575425280596,40.42284770988595],[-3.715540997936436,40.42298954157609],[-3.715380383802713,40.42301472748242],[-3.715107912767549,40.42285731548912],[-3.714783786283257,40.42269088161466],[-3.714578092166757,40.42255901834874],[-3.714375700263441,40.42262867007049],[-3.71414405639881,40.42269938364297],[-3.714001171733441,40.42261722424073],[-3.71369831528587,40.4223656806234],[-3.713388983089103,40.42210630641117],[-3.713186576535295,40.42185495275461],[-3.712993868464815,40.42160057821868],[-3.713007634812696,40.42119569867002],[-3.713058768144435,40.42079640773125],[-3.71310218093216,40.42011177209437],[-3.713148016364759,40.41946037747948],[-3.713352848838301,40.41716897976235],[-3.713436237062218,40.41655908334583],[-3.713481217557696,40.41635274894652],[-3.713614478439885,40.41517215848693],[-3.713626857696105,40.41496339477373],[-3.713301767257646,40.41497104623043],[-3.712505955837594,40.41507935309774],[-3.712397243212622,40.41461191112409],[-3.712433856509646,40.41444571813206],[-3.712532276157647,40.41440052869027],[-3.712499081774295,40.41431998176499],[-3.711917675984133,40.41413878521166],[-3.711789461644198,40.41395599316797],[-3.711489384774875,40.41395723831135],[-3.711202840966524,40.41391672605167],[-3.711115199578507,40.41388609045093],[-3.710773233951172,40.41399597489184],[-3.710485788171583,40.41404049404618],[-3.710175985723738,40.41358198349849],[-3.708978558014961,40.41379470608388],[-3.708776937930283,40.41372689628434],[-3.708526675896007,40.41376795276668],[-3.708380278397673,40.41372270844035],[-3.708197845990442,40.41360464532754],[-3.707909400110141,40.41357003275485],[-3.707622394377381,40.41341073424326],[-3.707344852700281,40.41320416811379],[-3.707448502225663,40.41249698672756],[-3.707171954247925,40.41154350393107],[-3.705449000457826,40.41203133462778],[-3.705130198560864,40.4122174624154]
+    ]
   },
-  segunda: {
-    type: 'Feature',
-    properties: { name: 'Segunda' },
-    geometry: {
-      type: 'LineString',
-      coordinates: [
-        [-3.693219460775026,40.41495314892206],[-3.693336112403792,40.41566202777638],[-3.693416312774097,40.41596576084541],[-3.694209688726232,40.41601140964757],[-3.69473614492195,40.41591550468632],[-3.694844879697813,40.41557180897768],[-3.698326149362663,40.41655489530624],[-3.698489317541191,40.41805382376098],[-3.700134146668162,40.41753694511287],[-3.702322333751642,40.41705416162781],[-3.702668495999508,40.41706095124182],[-3.703093731221952,40.41717737576996],[-3.701359993112176,40.4199520019599],[-3.701248929247051,40.41994626326844],[-3.701247437726154,40.42011836352766],[-3.70163702343165,40.42011438220485],[-3.701297490481185,40.42085393317931],[-3.700928135208298,40.4219702271147],[-3.700665538641147,40.42306138961999],[-3.700615459346795,40.42432778334593],[-3.700823988321293,40.42526301948053],[-3.701804713693966,40.42778010712088],[-3.702141132958472,40.42857011256479],[-3.702250151615194,40.42855399564593],[-3.70243967872609,40.42892582276122],[-3.702559704935521,40.42895027503325],[-3.702598940208471,40.42909120746063],[-3.702614798512761,40.42922756198992],[-3.70254771229488,40.42924926588351],[-3.702522827626225,40.42931670709242],[-3.702538297855172,40.42937503431318],[-3.702372909940599,40.42939859595637],[-3.702097309753107,40.42935745374877],[-3.701975583354427,40.42933807566625],[-3.701987414014209,40.42926728033858],[-3.701921682813296,40.42926409822867]
-      ]
-    }
+  {
+    id: 'segunda', color: '#7ec8e3',
+    label: 'Segunda ruta',
+    toastText: 'donde la improvisación casi nos cobra la vida,\npero quizá gané algo mejor que eso.',
+    popupText: 'donde la improvisación casi nos cobra la vida,<br>pero quizá gané algo mejor que eso.',
+    coords: [
+      [-3.693219460775026,40.41495314892206],[-3.693336112403792,40.41566202777638],[-3.693416312774097,40.41596576084541],[-3.694209688726232,40.41601140964757],[-3.69473614492195,40.41591550468632],[-3.694844879697813,40.41557180897768],[-3.698326149362663,40.41655489530624],[-3.698489317541191,40.41805382376098],[-3.700134146668162,40.41753694511287],[-3.702322333751642,40.41705416162781],[-3.702668495999508,40.41706095124182],[-3.703093731221952,40.41717737576996],[-3.701359993112176,40.4199520019599],[-3.701248929247051,40.41994626326844],[-3.701247437726154,40.42011836352766],[-3.70163702343165,40.42011438220485],[-3.701297490481185,40.42085393317931],[-3.700928135208298,40.4219702271147],[-3.700665538641147,40.42306138961999],[-3.700615459346795,40.42432778334593],[-3.700823988321293,40.42526301948053],[-3.701804713693966,40.42778010712088],[-3.702141132958472,40.42857011256479],[-3.702250151615194,40.42855399564593],[-3.70243967872609,40.42892582276122],[-3.702559704935521,40.42895027503325],[-3.702598940208471,40.42909120746063],[-3.702614798512761,40.42922756198992],[-3.70254771229488,40.42924926588351],[-3.702522827626225,40.42931670709242],[-3.702538297855172,40.42937503431318],[-3.702372909940599,40.42939859595637],[-3.702097309753107,40.42935745374877],[-3.701975583354427,40.42933807566625],[-3.701987414014209,40.42926728033858],[-3.701921682813296,40.42926409822867]
+    ]
   },
-  tercera: {
-    type: 'Feature',
-    properties: { name: 'Tercera' },
-    geometry: {
-      type: 'LineString',
-      coordinates: [
-        [-3.681513499360277,40.40515491289108],[-3.681624739239485,40.40546735519215],[-3.682764055908972,40.40527900085475],[-3.682785946518787,40.40538901461838],[-3.682944795900566,40.40541040476969],[-3.682949817195056,40.40548327427244],[-3.683087809492894,40.40546127591998],[-3.683449585390593,40.40662526565826],[-3.683560852215447,40.4066248043618],[-3.683620879589079,40.40683429757727],[-3.685099565728942,40.40657878623851]
-      ]
-    }
+  {
+    id: 'tercera', color: '#e8a0bf',
+    label: 'Tercera ruta',
+    toastText: 'cuando por fin supe que la vainilla\nrepresenta totalmente la esencia tuya.',
+    popupText: 'cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya. ♥',
+    coords: [
+      [-3.681513499360277,40.40515491289108],[-3.681624739239485,40.40546735519215],[-3.682764055908972,40.40527900085475],[-3.682785946518787,40.40538901461838],[-3.682944795900566,40.40541040476969],[-3.682949817195056,40.40548327427244],[-3.683087809492894,40.40546127591998],[-3.683449585390593,40.40662526565826],[-3.683560852215447,40.4066248043618],[-3.683620879589079,40.40683429757727],[-3.685099565728942,40.40657878623851]
+    ]
   }
-};
+];
 
 const kissPoint = [-3.685087116334087, 40.40658167392031];
 
-// ── Compute bounding box for all routes ─────────────────────────────
+// ── Bounding box ──────────────────────────────────────────────────────
 function getBounds() {
-  const allCoords = [
-    ...routes.primera.geometry.coordinates,
-    ...routes.segunda.geometry.coordinates,
-    ...routes.tercera.geometry.coordinates,
-    kissPoint
-  ];
-  const lngs = allCoords.map(c => c[0]);
-  const lats = allCoords.map(c => c[1]);
+  const all = [...routeData.flatMap(r => r.coords), kissPoint];
+  const lngs = all.map(c => c[0]);
+  const lats  = all.map(c => c[1]);
   return [
     [Math.min(...lngs) - 0.008, Math.min(...lats) - 0.008],
     [Math.max(...lngs) + 0.008, Math.max(...lats) + 0.008]
   ];
 }
 
-// ── Init map ─────────────────────────────────────────────────────────
+// ── Map ───────────────────────────────────────────────────────────────
 const map = new mapboxgl.Map({
   container: 'map',
   style: 'mapbox://styles/mapbox/dark-v11',
   bounds: getBounds(),
-  fitBoundsOptions: { padding: { top: 100, bottom: 80, left: 80, right: 80 } },
+  fitBoundsOptions: { padding: { top: 110, bottom: 90, left: 90, right: 90 } },
   attributionControl: false
 });
-
 map.addControl(new mapboxgl.AttributionControl({ compact: true }));
 
-// ── Draw animated line ───────────────────────────────────────────────
-function animateLine(map, sourceId, layerId, coords, color, width, delay) {
-  const steps = coords.length;
-  let step = 0;
-
-  map.addSource(sourceId, {
-    type: 'geojson',
-    data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
-  });
-
-  map.addLayer({
-    id: layerId,
-    type: 'line',
-    source: sourceId,
-    layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: {
-      'line-color': color,
-      'line-width': width,
-      'line-opacity': 0.85
-    }
-  });
-
-  // Glow layer
-  map.addSource(sourceId + '-glow', {
-    type: 'geojson',
-    data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
-  });
-  map.addLayer({
-    id: layerId + '-glow',
-    type: 'line',
-    source: sourceId + '-glow',
-    layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: {
-      'line-color': color,
-      'line-width': width * 4,
-      'line-opacity': 0.08,
-      'line-blur': 4
-    }
-  });
-
-  setTimeout(() => {
-    function draw() {
-      if (step <= steps) {
-        const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
-        map.getSource(sourceId).setData(slice);
-        map.getSource(sourceId + '-glow').setData(slice);
-        step++;
-        requestAnimationFrame(draw);
-      }
-    }
-    draw();
-  }, delay);
+// ── Toast ─────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(name, text) {
+  const el = document.getElementById('route-toast');
+  document.getElementById('toast-name').textContent = name;
+  document.getElementById('toast-text').textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-// ── On map load ───────────────────────────────────────────────────────
+// ── Draw animated line ────────────────────────────────────────────────
+function animateLine(route, onDone) {
+  const { id, color, coords } = route;
+  let step = 0;
+
+  map.addSource(id, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
+  map.addLayer({ id: 'layer-' + id, type: 'line', source: id,
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': color, 'line-width': 2.5, 'line-opacity': 0.85 }
+  });
+
+  map.addSource(id + '-glow', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
+  map.addLayer({ id: 'layer-' + id + '-glow', type: 'line', source: id + '-glow',
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': color, 'line-width': 10, 'line-opacity': 0.07, 'line-blur': 4 }
+  });
+
+  // Wide invisible hit target
+  map.addSource(id + '-hit', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: coords } } });
+  map.addLayer({ id: 'layer-' + id + '-hit', type: 'line', source: id + '-hit',
+    layout: { 'line-join': 'round', 'line-cap': 'round' },
+    paint: { 'line-color': color, 'line-width': 20, 'line-opacity': 0 }
+  });
+
+  function draw() {
+    if (step <= coords.length) {
+      const slice = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords.slice(0, step) } };
+      map.getSource(id).setData(slice);
+      map.getSource(id + '-glow').setData(slice);
+      step++;
+      if (step <= coords.length) requestAnimationFrame(draw);
+      else if (onDone) onDone();
+    }
+  }
+  draw();
+}
+
+// ── Route popup ───────────────────────────────────────────────────────
+let activePopup = null;
+function showRoutePopup(route, lngLat) {
+  if (activePopup) { activePopup.remove(); activePopup = null; }
+  activePopup = new mapboxgl.Popup({ className: 'map-popup', offset: 12, closeButton: true, closeOnClick: false, maxWidth: '260px' })
+    .setLngLat(lngLat)
+    .setHTML(`<div class="popup-inner"><p class="plabel">${route.label}</p><p class="ptext">${route.popupText}</p></div>`)
+    .addTo(map);
+}
+
+// ── Map load ──────────────────────────────────────────────────────────
 map.on('load', () => {
 
-  // Draw routes with staggered animation
-  animateLine(map, 'route-primera', 'layer-primera', routes.primera.geometry.coordinates, '#7ec8e3', 2.5, 800);
-  animateLine(map, 'route-segunda', 'layer-segunda', routes.segunda.geometry.coordinates, '#7ec8e3', 2.5, 1600);
-  animateLine(map, 'route-tercera', 'layer-tercera', routes.tercera.geometry.coordinates, '#e8a0bf', 2.5, 2400);
+  const GAP = 500;
 
-  // Kiss marker
+  // Secuencia cronológica: Primera → Segunda → Tercera → beso
   setTimeout(() => {
-    const el = document.createElement('div');
-    el.className = 'kiss-marker';
-    el.innerHTML = `<div class="core"></div><div class="ring"></div><div class="ring"></div>`;
+    showToast(routeData[0].label, routeData[0].toastText);
+    animateLine(routeData[0], () => {
+      setTimeout(() => {
+        showToast(routeData[1].label, routeData[1].toastText);
+        animateLine(routeData[1], () => {
+          setTimeout(() => {
+            showToast(routeData[2].label, routeData[2].toastText);
+            animateLine(routeData[2], () => {
+              setTimeout(() => {
+                // Marcador del beso
+                const el = document.createElement('div');
+                el.className = 'kiss-marker';
+                el.innerHTML = `<div class="core"></div><div class="ring"></div><div class="ring"></div>`;
 
-    const popup = new mapboxgl.Popup({
-      className: 'kiss-popup',
-      offset: 18,
-      closeButton: false,
-      closeOnClick: false
-    }).setHTML(`
-      <div class="popup-inner">
-        <p class="label">el primero ♥</p>
-        <p class="text">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya.</p>
-      </div>
-    `);
+                const kissPopup = new mapboxgl.Popup({
+                  className: 'map-popup', offset: 18,
+                  closeButton: true, closeOnClick: false, maxWidth: '240px'
+                }).setHTML(`
+                  <div class="popup-inner">
+                    <p class="plabel">el primero · 29 abril ♥</p>
+                    <p class="ptext">cuando por fin supe que la vainilla<br>representa totalmente la esencia tuya.</p>
+                  </div>
+                `);
 
-    new mapboxgl.Marker({ element: el, anchor: 'center' })
-      .setLngLat(kissPoint)
-      .setPopup(popup)
-      .addTo(map);
+                new mapboxgl.Marker({ element: el, anchor: 'center' })
+                  .setLngLat(kissPoint)
+                  .addTo(map);
 
-    el.addEventListener('click', () => popup.isOpen() ? popup.remove() : popup.addTo(map));
+                el.addEventListener('click', () => {
+                  if (kissPopup.isOpen()) { kissPopup.remove(); }
+                  else { if (activePopup) { activePopup.remove(); activePopup = null; } kissPopup.addTo(map); }
+                });
 
-    // Show popup automatically after a moment
-    setTimeout(() => popup.addTo(map), 600);
-  }, 3200);
+                setTimeout(() => kissPopup.addTo(map), 400);
+              }, GAP);
+            });
+          }, GAP);
+        });
+      }, GAP);
+    });
+  }, 900);
 
-  // Show UI
+  // Clicks en rutas → popup
+  routeData.forEach(route => {
+    map.on('click', 'layer-' + route.id + '-hit', e => showRoutePopup(route, e.lngLat));
+    map.on('mouseenter', 'layer-' + route.id + '-hit', () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', 'layer-' + route.id + '-hit', () => map.getCanvas().style.cursor = '');
+  });
+
+  // Mostrar UI
   setTimeout(() => {
     document.getElementById('map').classList.add('loaded');
     document.getElementById('title-block').classList.add('show');
+    document.getElementById('counters').classList.add('show');
     document.getElementById('legend').classList.add('show');
     document.getElementById('loader').classList.add('hide');
   }, 400);
 });
 
-// ── Legend hover: highlight route ────────────────────────────────────
+// ── Legend hover / tap ────────────────────────────────────────────────
 document.querySelectorAll('.legend-item').forEach(item => {
   const route = item.dataset.route;
-  item.addEventListener('mouseenter', () => {
-    ['primera','segunda','tercera'].forEach(r => {
-      const w = r === route ? 4.5 : 1.5;
-      const op = r === route ? 1 : 0.25;
-      if (map.getLayer('layer-' + r)) {
-        map.setPaintProperty('layer-' + r, 'line-width', w);
-        map.setPaintProperty('layer-' + r, 'line-opacity', op);
-      }
+  function hl() {
+    routeData.forEach(r => {
+      if (!map.getLayer('layer-' + r.id)) return;
+      map.setPaintProperty('layer-' + r.id, 'line-width',   r.id === route ? 4.5 : 1.5);
+      map.setPaintProperty('layer-' + r.id, 'line-opacity', r.id === route ? 1   : 0.2);
     });
-  });
-  item.addEventListener('mouseleave', () => {
-    ['primera','segunda','tercera'].forEach(r => {
-      if (map.getLayer('layer-' + r)) {
-        map.setPaintProperty('layer-' + r, 'line-width', 2.5);
-        map.setPaintProperty('layer-' + r, 'line-opacity', 0.85);
-      }
+  }
+  function reset() {
+    routeData.forEach(r => {
+      if (!map.getLayer('layer-' + r.id)) return;
+      map.setPaintProperty('layer-' + r.id, 'line-width', 2.5);
+      map.setPaintProperty('layer-' + r.id, 'line-opacity', 0.85);
     });
-  });
+  }
+  item.addEventListener('mouseenter', hl);
+  item.addEventListener('mouseleave', reset);
+  item.addEventListener('touchstart', hl, { passive: true });
+  item.addEventListener('touchend', reset, { passive: true });
 });
 </script>
 </body>
